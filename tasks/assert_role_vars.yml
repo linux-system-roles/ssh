@@ -31,7 +31,7 @@
     fail_msg: >-
       ssh_config_mode must be a string or integer,
       got {{ ssh_config_mode | type_debug }}
-  when: ssh_config_mode is not none
+  when: ssh_config_mode | d(none) is not none
 
 - name: Assert ssh_transactional_update_reboot_ok is null or a boolean
   ansible.builtin.assert:
@@ -43,3 +43,4 @@
     fail_msg: >-
       ssh_transactional_update_reboot_ok must be null or a boolean,
       got {{ ssh_transactional_update_reboot_ok | type_debug }}
+  when: ssh_transactional_update_reboot_ok is defined

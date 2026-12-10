@@ -16,10 +16,9 @@ argument_specs:
     options:
       ssh_user:
         type: str
-        default: null
         description: >
           Whether to manage the global SSH client configuration or a
-          single user's configuration. When `null`, the role manages
+          single user's configuration. When not set, the role manages
           the system-wide configuration. Otherwise, this is the name
           of a user whose per-user configuration file
           (`~/.ssh/config`) will be managed. The user must already
@@ -71,14 +70,12 @@ argument_specs:
           common use cases like host-based authentication.
       ssh_config_owner:
         type: str
-        default: null
         description: >
           The user name or user id that owns the generated
           configuration file. When unset, ownership defaults to the
           value of `ssh_user`, or `root` when `ssh_user` is not set.
       ssh_config_group:
         type: str
-        default: null
         description: >
           The group name or group id that owns the generated
           configuration file. When unset, group ownership defaults to
@@ -86,7 +83,6 @@ argument_specs:
           set.
       ssh_config_mode:
         type: raw
-        default: null
         description: >
           The file system permissions for the generated configuration
           file. Accepts a string (such as `'0644'`) or an integer.
@@ -94,7 +90,6 @@ argument_specs:
           configuration or `0644` for system-wide configuration.
       ssh_config_file:
         type: path
-        default: null
         description: >
           The path of the configuration file that will be written by
           the role. When unset, the path is derived from
@@ -106,12 +101,11 @@ argument_specs:
           Whether to create a backup of the existing configuration
           file before overwriting it.
       ssh_transactional_update_reboot_ok:
-        type: raw
-        default: null
+        type: bool
         description: >
           Whether to allow a reboot required by transactional update
           systems after installing packages. Set to `true` to allow
           the reboot, or `false` to have the role notify that a
-          reboot is required without performing it. Accepts a boolean
-          value or `null`. When left unset (`null`), the role fails to
-          ensure the reboot requirement is not overlooked.
+          reboot is required without performing it. When not set,
+          the role fails to ensure the reboot requirement is not
+          overlooked.

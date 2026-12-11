@@ -72,6 +72,7 @@
                 ternary('man-db', 'man') }}"
           - gawk
           - bash
+          - util-linux
           - "{{ ssh_test_package }}"
         state: present
         use: "{{ (__ssh_is_ostree | d(false)) |

@@ -1,6 +1,14 @@
 Changelog
 =========
 
+[1.10.1] - 2026-12-16
+--------------------
+
+### Other Changes
+
+- ci: install virtualenv<21.16 for the ansible-test py39 job (#295)
+- tests: Install missing package to make the man working properly (#296)
+
 [1.10.0] - 2026-11-23
 --------------------
 

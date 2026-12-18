@@ -32,7 +32,7 @@ not keep comments and order of the options).
 
 ### ssh_user
 
-By default (`null`) the role will modify the global configuration for all
+By default (not set) the role will modify the global configuration for all
 users. Other values will be interpreted as a username and the role will
 modify per-user configuration stored under `~/.ssh/config` of the given user.
 The user needs to exist before invoking this role otherwise it will fail.
@@ -43,7 +43,7 @@ By default (`auto`), the role writes the system-wide configuration file
 `/etc/ssh/ssh_config` and keeps OS defaults defined there (*true*). This is
 automatically disabled, when a drop-in configuration file is created
 (`ssh_drop_in_name!=null`) or when per-user configuration file is created
-(`ssh_user!=null`).
+(`ssh_user` is set).
 
 ### ssh_drop_in_name
 
@@ -81,7 +81,7 @@ in this variable.
 The configuration file that will be written by this role. The default is
 defined by template `/etc/ssh/ssh_config.d/{name}.conf` if system supports
 drop-in directory (the role creates the directory when it is missing) or
-`/etc/ssh/ssh_config` otherwise. If `ssh_user!=null`, the default is
+`/etc/ssh/ssh_config` otherwise. If `ssh_user` is set, the default is
 `~/.ssh/config`.
 
 To write `/etc/ssh/ssh_config` even if a drop-in directory is supported, set
@@ -91,7 +91,7 @@ To write `/etc/ssh/ssh_config` even if a drop-in directory is supported, set
 
 The owner, group and mode of the created configuration file. The files are
 owned by `root:root` with mode `0644` by default, unless
-`ssh_user!=null`. In that case, the mode is `0600`, the owner is the user
+`ssh_user` is set. In that case, the mode is `0600`, the owner is the user
 given in `ssh_user` variable and the group is the primary group of that user.
 
 ### ssh_backup

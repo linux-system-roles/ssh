@@ -36,7 +36,40 @@
               Role should succeed with default parameters
 
         # ====================================================
-        # Section 2: argument_specs validation (Ansible 2.11+)
+        # Section 2: explicit null behaves like unset
+        # ====================================================
+        # Inventories copied from the old defaults legitimately carry
+        # var: null values; they must behave exactly like unset.
+        - name: Run role with all unset-by-default variables explicitly null
+          ansible.builtin.include_tasks: tasks/run_role_with_clear_facts.yml
+          vars:
+            ssh_user: null
+            ssh_config_owner: null
+            ssh_config_group: null
+            ssh_config_mode: null
+            ssh_config_file: null
+            ssh_transactional_update_reboot_ok: null
+
+        - name: Verify explicit nulls behaved like unset
+          block:
+            - name: Stat the default configuration file
+              ansible.builtin.stat:
+                path: "{{ main_ssh_config }}"
+              register: __null_compat_config_stat
+
+            - name: Assert the default configuration file has default attributes
+              ansible.builtin.assert:
+                that:
+                  - __null_compat_config_stat.stat.exists
+                  - __null_compat_config_stat.stat.pw_name == 'root'
+                  - __null_compat_config_stat.stat.gr_name == 'root'
+                  - __null_compat_config_stat.stat.mode == '0644'
+                fail_msg: >-
+                  Explicit null values must behave exactly like unset
+                  variables
+
+        # ====================================================
+        # Section 3: argument_specs validation (Ansible 2.11+)
         # ====================================================
         - name: Run argument specs validation tests
           when: ansible_version.full is version("2.11", ">=")
@@ -88,7 +121,7 @@
                   values that cannot be converted to a list
 
         # ====================================================
-        # Section 3: assert_role_vars validation (all versions)
+        # Section 4: assert_role_vars validation (all versions)
         # ====================================================
         - name: Assert rejects ssh_skip_defaults with an invalid value
           block:
@@ -195,10 +228,13 @@
               ansible.builtin.set_fact:
                 __invalid_input_reboot_ok_string_failed: true
               when: >-
-                'ssh_transactional_update_reboot_ok must be null or a boolean'
-                in __invalid_input_failure_messages and
-                ('got str' in __invalid_input_failure_messages or
-                 'got AnsibleUnicode' in __invalid_input_failure_messages)
+                ('ssh_transactional_update_reboot_ok must be null or a boolean'
+                 in __invalid_input_failure_messages and
+                 ('got str' in __invalid_input_failure_messages or
+                  'got AnsibleUnicode' in __invalid_input_failure_messages))
+                or ("argument 'ssh_transactional_update_reboot_ok'"
+                    in __invalid_input_failure_messages and
+                    'convert to bool' in __invalid_input_failure_messages)
 
         - name: Assert ssh_transactional_update_reboot_ok as string failed validation
           ansible.builtin.assert:

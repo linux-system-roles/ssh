@@ -38,9 +38,7 @@
     - name: Reboot transactional update systems
       reboot:
         msg: Rebooting the system to apply transactional update changes.
-      when:
-        - ssh_transactional_update_reboot_ok is not none
-        - ssh_transactional_update_reboot_ok | bool
+      when: ssh_transactional_update_reboot_ok | d(false) | bool
 
     - name: Fail if reboot is needed and not set
       fail:
@@ -48,14 +46,14 @@
           Reboot is required but not allowed. Please set
           'ssh_transactional_update_reboot_ok' to proceed.
       when:
-        - ssh_transactional_update_reboot_ok is none
+        - ssh_transactional_update_reboot_ok | d(none) is none
 
 - name: Gather information about the user for user configuration
   getent:
     database: passwd
     key: "{{ ssh_user }}"
   when:
-    - ssh_user is not none
+    - ssh_user | d(none) is not none
 
 - name: Make sure the ~/.ssh/ directory exists and has expected permissions
   file:
@@ -66,14 +64,14 @@
     # the primary group of the user, which is not always named like the user
     group: "{{ ansible_facts['getent_passwd'][ssh_user][2] }}"
   when:
-    - ssh_user is not none
+    - ssh_user | d(none) is not none
     - ansible_facts['getent_passwd'] is defined
 
 # Some systems ship no drop-in directory, only the vendor file in /usr/etc
 - name: Make sure the drop-in directory exists
   when:
-    - ssh_config_file is none
-    - ssh_user is none
+    - ssh_config_file | d(none) is none
+    - ssh_user | d(none) is none
     - ssh_drop_in_name is not none
     - __ssh_supports_drop_in
   block:
@@ -102,26 +100,31 @@
     backup: "{{ ssh_backup }}"
   vars:
     __ssh_skip_defaults: "{{ ssh_skip_defaults if ssh_skip_defaults != 'auto'
-      else (ssh_user is not none) or
+      else (ssh_user | d(none) is not none) or
            (ssh_drop_in_name is not none and __ssh_supports_drop_in) }}"
     __ssh_config_file: "{{ ssh_config_file
-      if ssh_config_file is not none
+      if ssh_config_file | d(none) is not none
       else
         ansible_facts['getent_passwd'][ssh_user][4] ~ '/.ssh/config'
-          if ssh_user is not none and ansible_facts['getent_passwd'] is defined
+          if ssh_user | d(none) is not none
+             and ansible_facts['getent_passwd'] is defined
           else
             __ssh_drop_in_template | replace('{name}', ssh_drop_in_name)
               if ssh_drop_in_name is not none and __ssh_supports_drop_in
               else '/etc/ssh/ssh_config' }}"
-    __ssh_config_owner: "{{ ssh_config_owner if ssh_config_owner is not none
-      else ssh_user if ssh_user is not none
+    __ssh_config_owner: "{{ ssh_config_owner
+      if ssh_config_owner | d(none) is not none
+      else ssh_user if ssh_user | d(none) is not none
       else 'root' }}"
-    __ssh_config_group: "{{ ssh_config_group if ssh_config_group is not none
+    __ssh_config_group: "{{ ssh_config_group
+      if ssh_config_group | d(none) is not none
       else ansible_facts['getent_passwd'][ssh_user][2]
-        if ssh_user is not none and ansible_facts['getent_passwd'] is defined
+        if ssh_user | d(none) is not none
+          and ansible_facts['getent_passwd'] is defined
       else 'root' }}"
-    __ssh_config_mode: "{{ ssh_config_mode if ssh_config_mode is not none
-      else '0600' if ssh_user is not none
+    __ssh_config_mode: "{{ ssh_config_mode
+      if ssh_config_mode | d(none) is not none
+      else '0600' if ssh_user | d(none) is not none
       else '0644' }}"
 
 - name: Record role success fingerprint
